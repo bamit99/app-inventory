@@ -10,4 +10,5 @@ data class AppEntry(
     val storageBytes: Long,
     val cacheBytes: Long,
     val removable: Boolean,
+    val countSource: CountSource = CountSource.UNKNOWN,
 )

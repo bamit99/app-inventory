@@ -12,6 +12,7 @@ class AppInventoryRepository(
         base.copy(
             launchCount = fill(base.launchCount, usage.launchCount(base.packageName, base.installTime)),
             lastLaunch = fill(base.lastLaunch, usage.lastLaunch(base.packageName, base.installTime)),
+            countSource = usage.countSource(base.packageName),
             storageBytes = fill(base.storageBytes, storage.storageBytes(base.packageName)),
             cacheBytes = fill(base.cacheBytes, storage.cacheBytes(base.packageName)),
         )

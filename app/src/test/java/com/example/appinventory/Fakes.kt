@@ -1,6 +1,7 @@
 package com.example.appinventory
 
 import com.example.appinventory.data.AppEntry
+import com.example.appinventory.data.CountSource
 import com.example.appinventory.data.PackageListSource
 import com.example.appinventory.data.StorageSource
 import com.example.appinventory.data.UsageSource
@@ -12,9 +13,11 @@ class FakePackageListSource(private val entries: List<AppEntry>) : PackageListSo
 class FakeUsageSource(
     private val counts: Map<String, Long>,
     private val lastLaunches: Map<String, Long>,
+    private val source: CountSource = CountSource.UNKNOWN,
 ) : UsageSource {
     override fun launchCount(pkg: String, since: Long): Long = counts[pkg] ?: -1L
     override fun lastLaunch(pkg: String, since: Long): Long = lastLaunches[pkg] ?: -1L
+    override fun countSource(pkg: String): CountSource = if (pkg in counts || pkg in lastLaunches) source else CountSource.UNKNOWN
 }
 
 class FakeStorageSource(
