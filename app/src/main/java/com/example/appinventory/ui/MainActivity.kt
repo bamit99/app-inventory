@@ -79,10 +79,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun exportCsv(vm: AppViewModel) {
-        val dir = getExternalFilesDir(null) ?: filesDir
-        val out = File(dir, "apps.csv")
-        out.writeText(vm.exportCsv())
-        Toast.makeText(this, "Exported: ${out.absolutePath}", Toast.LENGTH_LONG).show()
+        try {
+            val dir = getExternalFilesDir(null) ?: filesDir
+            val out = File(dir, "apps.csv")
+            out.writeText(vm.exportCsv())
+            Toast.makeText(this, "Exported: ${out.absolutePath}", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Export failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
 

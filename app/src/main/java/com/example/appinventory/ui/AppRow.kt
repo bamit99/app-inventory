@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ import com.example.appinventory.logic.Badge
 
 private fun fmtDate(v: Long): String = if (v < 0) "" else SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(v))
 private fun fmtNum(v: Long): String = if (v < 0) "" else v.toString()
+
 
 @Composable
 fun AppRow(e: AppEntry, maxStorage: Long, badge: Badge, onUninstall: () -> Unit) {
@@ -51,16 +53,20 @@ fun AppRow(e: AppEntry, maxStorage: Long, badge: Badge, onUninstall: () -> Unit)
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) Image(icon!!, contentDescription = null, modifier = Modifier.size(40.dp).padding(end = 8.dp))
             Column(Modifier.weight(1f)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(e.label, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                    if (badge != Badge.NONE) Text(badge.name.lowercase(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(e.label, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (badge != Badge.NONE) Text(badge.name.lowercase(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
                 }
                 LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().height(5.dp).padding(vertical = 4.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Install ${fmtDate(e.installTime)}", style = MaterialTheme.typography.labelSmall)
-                    Text("Last ${fmtDate(e.lastLaunch)}", style = MaterialTheme.typography.labelSmall)
-                    Text("Launches ${fmtNum(e.launchCount)}", style = MaterialTheme.typography.labelSmall)
-                }
+                Text(
+                    listOfNotNull(
+                        fmtDate(e.installTime).ifEmpty { null }?.let { "Install $it" },
+                        fmtDate(e.lastLaunch).ifEmpty { null }?.let { "Last $it" },
+                        fmtNum(e.launchCount).ifEmpty { null }?.let { "$it launches" },
+                    ).joinToString("  •  "),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 2,
+                )
             }
             TextButton(onClick = onUninstall) { Text("Uninstall") }
         }
